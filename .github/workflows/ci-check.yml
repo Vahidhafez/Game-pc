@@ -1,0 +1,41 @@
+name: CI Check
+
+on:
+  push:
+    branches: [main, experimental, "feature/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  structure:
+    name: Validate repository scaffold
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Check required directories
+        shell: bash
+        run: |
+          set -euo pipefail
+          for dir in docs game/core game/systems game/world game/data game/assets game/tests tools; do
+            if [[ ! -d "$dir" ]]; then
+              echo "::error::Missing required directory: $dir"
+              exit 1
+            fi
+          done
+          echo "Repository structure OK"
+
+      - name: Validate JSON data files
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' file; do
+            echo "Validating $file"
+            python3 -m json.tool "$file" > /dev/null
+          done < <(find game/data -type f -name '*.json' -print0)
+          echo "JSON validation OK"
