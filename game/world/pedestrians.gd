@@ -102,7 +102,9 @@ func _refresh_active() -> void:
 func _may_cross(group: int, crossing_length: float, speed: float) -> bool:
 	if _signals == null:
 		return true
-	if _signals.is_green(group):
+	var green_phase: int = 0 if group == 0 else 3
+	var phase: int = _signals.get_phase()
+	if phase == green_phase or phase == green_phase + 1:
 		return false
 	return _signals.seconds_until_green(group) > crossing_length / speed + 1.5
 
