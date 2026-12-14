@@ -18,6 +18,8 @@ const HudScript := preload("res://systems/ui/hud.gd")
 const PerfMonitorScript := preload("res://systems/debug/perf_monitor.gd")
 const PhoneManagerScript := preload("res://systems/phone/phone_manager.gd")
 const PhoneUiScript := preload("res://systems/phone/phone_ui.gd")
+const PolishScript := preload("res://world/visual_polish.gd")
+const WeatherScript := preload("res://systems/weather/weather_system.gd")
 
 var _quality_index: int = 1
 var _sun: DirectionalLight3D
@@ -37,6 +39,8 @@ var _hud: HudScript
 var _perf: PerfMonitorScript
 var _phone_manager: PhoneManagerScript
 var _phone_ui: PhoneUiScript
+var _polish: PolishScript
+var _weather: WeatherScript
 
 
 func _ready() -> void:
@@ -59,6 +63,13 @@ func _ready() -> void:
 	_phone_ui.manager = _phone_manager
 	_phone_ui.can_open = _can_open_phone
 	add_child(_phone_ui)
+	_polish = PolishScript.new()
+	_polish.environment = _env
+	add_child(_polish)
+	_weather = WeatherScript.new()
+	_weather.polish = _polish
+	_weather.actor_getter = _get_actor_position
+	add_child(_weather)
 	_apply_quality()
 	EventBus.dialogue_started.connect(_on_dialogue_started)
 	EventBus.dialogue_ended.connect(_on_dialogue_ended)
@@ -70,11 +81,12 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	_hud.set_info("%s  v%s\nFPS: %d\nTime: %s\nQuality: %s\nMoney: $%d\nPhone [P]: %s" % [
+	_hud.set_info("%s  v%s\nFPS: %d\nTime: %s (%s)\nQuality: %s\nMoney: $%d\nPhone [P]: %s" % [
 		Config.game_title,
 		Config.build_version,
 		Engine.get_frames_per_second(),
 		_day_night.get_time_text(),
+		_weather.get_state_label(),
 		GraphicsSettings.ORDER[_quality_index],
 		GameState.money,
 		_phone_manager.get_status_text(),
@@ -103,10 +115,22 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _apply_quality() -> void:
 	GraphicsSettings.apply(GraphicsSettings.ORDER[_quality_index], get_viewport(), _sun, _env)
+	if _polish != null:
+		_polish.set_quality(_quality_level())
+	if _weather != null:
+		_weather.set_quality(_quality_level())
 
 
 func _get_quality_text() -> String:
 	return str(GraphicsSettings.ORDER[_quality_index])
+
+
+func _quality_level() -> int:
+	if _quality_index <= 0:
+		return 0
+	if _quality_index >= GraphicsSettings.ORDER.size() - 1:
+		return 2
+	return 1
 
 
 func _get_actor_position() -> Vector3:

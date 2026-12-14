@@ -14,6 +14,7 @@ static func register() -> void:
 	_add_key("cycle_quality", KEY_F2)
 	_add_key("perf_toggle", KEY_F3)
 	_add_key("perf_report", KEY_F4)
+	_add_key("weather_cycle", KEY_F6)
 	_add_key("interact", KEY_F)
 	_add_key("phone_toggle", KEY_P)
 	_add_key("quick_save", KEY_F5)

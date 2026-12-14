@@ -20,7 +20,7 @@ func _ready() -> void:
 
 	_controls = _make_label(13)
 	_controls.position = Vector2(16.0, 170.0)
-	_controls.text = "WASD move | Shift run | Space jump | Mouse look | F interact | P phone | F5 save | F9 load | T +2h | F2 quality | F3 perf | F4 report | Esc free mouse"
+	_controls.text = "WASD move | Shift run | Space jump | Mouse look | F interact | P phone | F5 save | F9 load | T +2h | F2 quality | F3 perf | F4 report | F6 weather | Esc free mouse"
 
 	_hint = _make_label(22)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
