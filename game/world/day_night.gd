@@ -22,6 +22,16 @@ func _process(delta: float) -> void:
 func advance_hours(amount: float) -> void:
 	hour = fposmod(hour + amount, 24.0)
 
+func get_darkness() -> float:
+	if hour >= 7.0 and hour <= 17.5:
+		return 0.0
+	if hour >= 20.0 or hour < 5.5:
+		return 1.0
+	if hour > 17.5:
+		return smoothstep(17.5, 20.0, hour)
+	return 1.0 - smoothstep(5.5, 7.0, hour)
+
+
 func get_time_text() -> String:
 	var h: int = int(floor(hour))
 	var m: int = int((hour - floor(hour)) * 60.0)

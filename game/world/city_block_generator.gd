@@ -14,16 +14,17 @@ var _rng := RandomNumberGenerator.new()
 var _pitch: float = 0.0
 var _origin: float = 0.0
 var _roof_material: StandardMaterial3D
+var _building_bounds: Array[Rect2] = []
 
 func build() -> void:
 	_rng.seed = city_seed
+	_building_bounds.clear()
 	_pitch = block_size + street_width
 	_origin = -grid_size * _pitch / 2.0
 	facade_material = CityMaterials.make_facade_material()
 	_roof_material = CityMaterials.make_flat(Color(0.12, 0.12, 0.13))
 	_build_streets()
 	_build_blocks()
-	_build_lamps()
 
 func get_spawn_position() -> Vector3:
 	return Vector3(_origin + _pitch, 1.0, _origin + _pitch)
@@ -88,6 +89,7 @@ func _add_building(lot_center: Vector3, downtown: float) -> void:
 	var d: float = _rng.randf_range(12.0, 16.0)
 	var raw_h: float = _rng.randf_range(10.0, 26.0) + downtown * _rng.randf_range(0.0, 50.0)
 	var h: float = maxf(6.4, snappedf(raw_h, 3.2))
+	_building_bounds.append(Rect2(Vector2(lot_center.x - w * 0.5, lot_center.z - d * 0.5), Vector2(w, d)))
 	var body := StaticBody3D.new()
 	body.position = Vector3(lot_center.x, h / 2.0, lot_center.z)
 	var col := CollisionShape3D.new()
@@ -111,6 +113,41 @@ func _add_building(lot_center: Vector3, downtown: float) -> void:
 	roof.position = Vector3(0.0, h / 2.0 + 0.75, 0.0)
 	body.add_child(roof)
 	add_child(body)
+
+
+## Returns lamp base positions along both sides of each street segment.
+func get_lamp_positions() -> Array[Vector3]:
+	var result: Array[Vector3] = []
+	var side_offset: float = street_width * 0.5 + 1.5
+	for j in range(grid_size + 1):
+		var road_z: float = _origin + j * _pitch
+		for i in range(grid_size):
+			var start_x: float = _origin + i * _pitch
+			var distance_along: float = 8.0
+			while distance_along < block_size:
+				var lamp_x: float = start_x + distance_along
+				for side in [-1.0, 1.0]:
+					_append_lamp_if_clear(result, Vector3(lamp_x, 0.05, road_z + side * side_offset))
+				distance_along += 24.0
+	for i in range(grid_size + 1):
+		var road_x: float = _origin + i * _pitch
+		for j in range(grid_size):
+			var start_z: float = _origin + j * _pitch
+			var distance_along: float = 8.0
+			while distance_along < block_size:
+				var lamp_z: float = start_z + distance_along
+				for side in [-1.0, 1.0]:
+					_append_lamp_if_clear(result, Vector3(road_x + side * side_offset, 0.05, lamp_z))
+				distance_along += 24.0
+	return result
+
+
+func _append_lamp_if_clear(result: Array[Vector3], position: Vector3) -> void:
+	var point := Vector2(position.x, position.z)
+	for bounds in _building_bounds:
+		if bounds.grow(0.35).has_point(point):
+			return
+	result.append(position)
 
 func _build_lamps() -> void:
 	var positions: Array[Vector3] = []
