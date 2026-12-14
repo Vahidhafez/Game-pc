@@ -23,6 +23,8 @@ const WeatherScript := preload("res://systems/weather/weather_system.gd")
 const LightsScript := preload("res://world/street_lights.gd")
 const AtmosphereScript := preload("res://world/atmosphere.gd")
 const TreesScript := preload("res://world/street_trees.gd")
+const DetailsScript := preload("res://world/street_details.gd")
+const SignalsScript := preload("res://world/traffic_signals.gd")
 
 var _quality_index: int = 1
 var _sun: DirectionalLight3D
@@ -47,6 +49,8 @@ var _weather: WeatherScript
 var _lights: LightsScript
 var _atmosphere: AtmosphereScript
 var _trees: TreesScript
+var _details: DetailsScript
+var _signals: SignalsScript
 
 
 func _ready() -> void:
@@ -86,6 +90,13 @@ func _ready() -> void:
 	_trees.setup(_city.get_tree_positions())
 	_weather.listeners.append(_atmosphere)
 	_weather.listeners.append(_trees)
+	_details = DetailsScript.new()
+	add_child(_details)
+	_details.build_markings(_city.get_marking_transforms(), _city.get_crosswalk_transforms())
+	_details.build_props(_city.get_bench_transforms(), _city.get_bin_transforms())
+	_signals = SignalsScript.new()
+	add_child(_signals)
+	_signals.setup(_city.get_intersections())
 	_apply_quality()
 	EventBus.dialogue_started.connect(_on_dialogue_started)
 	EventBus.dialogue_ended.connect(_on_dialogue_ended)
@@ -141,6 +152,8 @@ func _apply_quality() -> void:
 		_atmosphere.set_quality(_quality_level())
 	if _trees != null:
 		_trees.set_quality(_quality_level())
+	if _details != null:
+		_details.set_quality(_quality_level())
 
 
 func _get_quality_text() -> String:

@@ -188,3 +188,103 @@ func _append_tree_if_clear(result: Array[Vector3], position: Vector3, lamp_posit
 		if existing.distance_squared_to(position) < 1.0:
 			return
 	result.append(position)
+
+## Phase 12: road intersections, crosswalks and sidewalk props.
+## The city is an orthogonal X/Z grid; road and sidewalk surfaces are at y=0.03 and y=0.05.
+
+func get_intersections() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for i in range(grid_size + 1):
+		for j in range(grid_size + 1):
+			result.append({
+				"position": Vector3(_origin + i * _pitch, 0.03, _origin + j * _pitch),
+				"half_width": street_width * 0.5
+			})
+	return result
+
+
+## The existing ROAD_SHADER already renders a dashed center line on every road segment.
+## Return no extra center-dash meshes to avoid drawing a second, conflicting line over it.
+func get_marking_transforms() -> Array[Transform3D]:
+	return []
+
+
+## Zebra crossings on all four approaches to each intersection.
+## Each stripe is assembled from 2.4m pieces so the crossing spans the road width.
+func get_crosswalk_transforms() -> Array[Transform3D]:
+	var result: Array[Transform3D] = []
+	var half: float = street_width * 0.5
+	for item in get_intersections():
+		var center: Vector3 = item["position"]
+		var approach: float = half + 2.0
+		for side in [-1.0, 1.0]:
+			# Approaches travelling along X: stripes extend across Z.
+			var cross_x: float = center.x + side * approach
+			for stripe_offset in [-2.5, -1.5, -0.5, 0.5, 1.5, 2.5]:
+				for segment_offset in [-4.8, -2.4, 0.0, 2.4, 4.8]:
+					var p := Vector3(cross_x + stripe_offset, 0.06, center.z + segment_offset)
+					result.append(Transform3D(Basis.IDENTITY, p))
+			# Approaches travelling along Z: rotate the stripe pieces so local Z points along X.
+			var cross_z: float = center.z + side * approach
+			var basis := Basis(Vector3.UP, PI * 0.5)
+			for stripe_offset in [-2.5, -1.5, -0.5, 0.5, 1.5, 2.5]:
+				for segment_offset in [-4.8, -2.4, 0.0, 2.4, 4.8]:
+					var p := Vector3(center.x + segment_offset, 0.06, cross_z + stripe_offset)
+					result.append(Transform3D(basis, p))
+	return result
+
+
+func get_bench_transforms() -> Array[Transform3D]:
+	return _get_prop_transforms(true)
+
+
+func get_bin_transforms() -> Array[Transform3D]:
+	return _get_prop_transforms(false)
+
+
+func _get_prop_transforms(benches: bool) -> Array[Transform3D]:
+	var result: Array[Transform3D] = []
+	var lamps: Array[Vector3] = get_lamp_positions()
+	var trees: Array[Vector3] = get_tree_positions()
+	var intersections: Array[Dictionary] = get_intersections()
+	var interval: float = 60.0 if benches else 40.0
+	var offset: float = street_width * 0.5 + 1.5
+	var total_length: float = float(grid_size) * _pitch
+	var distance: float = 20.0
+	while distance < total_length:
+		var segment_index: int = int(floor(distance / _pitch))
+		var within_segment: float = distance - float(segment_index) * _pitch
+		if within_segment >= 10.0 and within_segment <= block_size - 10.0:
+			for row in range(grid_size + 1):
+				var road_z: float = _origin + row * _pitch
+				for side in [-1.0, 1.0]:
+					var yaw: float = 0.0 if side > 0.0 else PI
+					var p := Vector3(_origin + distance, 0.05, road_z + side * offset)
+					_append_prop_if_clear(result, p, yaw, lamps, trees, intersections)
+				var road_x: float = _origin + row * _pitch
+				var yaw_x: float = PI * 0.5 if side > 0.0 else -PI * 0.5
+				var q := Vector3(road_x + side * offset, 0.05, _origin + distance)
+				_append_prop_if_clear(result, q, yaw_x, lamps, trees, intersections)
+		distance += interval
+	return result
+
+
+func _append_prop_if_clear(result: Array[Transform3D], position: Vector3, yaw: float, lamps: Array[Vector3], trees: Array[Vector3], intersections: Array[Dictionary]) -> void:
+	var point := Vector2(position.x, position.z)
+	for bounds in _building_bounds:
+		if bounds.has_point(point):
+			return
+	for obstacle in lamps:
+		if obstacle.distance_squared_to(position) < 9.0:
+			return
+	for obstacle in trees:
+		if obstacle.distance_squared_to(position) < 9.0:
+			return
+	for item in intersections:
+		var center: Vector3 = item["position"]
+		if center.distance_squared_to(position) < 100.0:
+			return
+	for existing in result:
+		if existing.origin.distance_squared_to(position) < 16.0:
+			return
+	result.append(Transform3D(Basis(Vector3.UP, yaw), position))
