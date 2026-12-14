@@ -147,4 +147,44 @@ func _append_lamp_if_clear(result: Array[Vector3], position: Vector3) -> void:
 		if existing.distance_squared_to(position) < 0.25:
 			return
 	result.append(position)
-	
+
+## Returns street-tree base positions on sidewalks, clear of lamps and junctions.
+func get_tree_positions() -> Array[Vector3]:
+	var result: Array[Vector3] = []
+	var lamp_positions: Array[Vector3] = get_lamp_positions()
+	var side_offset: float = street_width * 0.5 + 1.5
+	var samples: Array[float] = [16.5, 34.5]
+	for j in range(grid_size + 1):
+		var road_z: float = _origin + j * _pitch
+		for i in range(grid_size):
+			var start_x: float = _origin + i * _pitch
+			for distance_along in samples:
+				for side in [-1.0, 1.0]:
+					_append_tree_if_clear(result, Vector3(start_x + distance_along, 0.05, road_z + side * side_offset), lamp_positions)
+	for i in range(grid_size + 1):
+		var road_x: float = _origin + i * _pitch
+		for j in range(grid_size):
+			var start_z: float = _origin + j * _pitch
+			for distance_along in samples:
+				for side in [-1.0, 1.0]:
+					_append_tree_if_clear(result, Vector3(road_x + side * side_offset, 0.05, start_z + distance_along), lamp_positions)
+	return result
+
+
+func _append_tree_if_clear(result: Array[Vector3], position: Vector3, lamp_positions: Array[Vector3]) -> void:
+	var point := Vector2(position.x, position.z)
+	for bounds in _building_bounds:
+		if bounds.has_point(point):
+			return
+	for lamp in lamp_positions:
+		if lamp.distance_squared_to(position) < 16.0:
+			return
+	for ix in range(grid_size + 1):
+		for iz in range(grid_size + 1):
+			var junction := Vector2(_origin + ix * _pitch, _origin + iz * _pitch)
+			if point.distance_squared_to(junction) < 64.0:
+				return
+	for existing in result:
+		if existing.distance_squared_to(position) < 1.0:
+			return
+	result.append(position)
