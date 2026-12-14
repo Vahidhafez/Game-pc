@@ -63,6 +63,13 @@ func _ready() -> void:
 	_phone_ui.manager = _phone_manager
 	_phone_ui.can_open = _can_open_phone
 	add_child(_phone_ui)
+	_polish = PolishScript.new()
+	_polish.environment = _env
+	add_child(_polish)
+	_weather = WeatherScript.new()
+	_weather.polish = _polish
+	_weather.actor_getter = _get_actor_position
+	add_child(_weather)
 	_apply_quality()
 	EventBus.dialogue_started.connect(_on_dialogue_started)
 	EventBus.dialogue_ended.connect(_on_dialogue_ended)
