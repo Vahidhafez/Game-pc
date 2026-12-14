@@ -21,7 +21,7 @@ func _ready() -> void:
 	_label.add_theme_color_override("font_color", Color(0.7, 1.0, 0.7))
 	_label.add_theme_color_override("font_outline_color", Color.BLACK)
 	_label.add_theme_constant_override("outline_size", 4)
-	_label.position = Vector2(16.0, 180.0)
+	_label.position = Vector2(16.0, 192.0)
 	add_child(_label)
 
 
