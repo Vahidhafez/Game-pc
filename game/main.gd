@@ -18,6 +18,8 @@ const HudScript := preload("res://systems/ui/hud.gd")
 const PerfMonitorScript := preload("res://systems/debug/perf_monitor.gd")
 const PhoneManagerScript := preload("res://systems/phone/phone_manager.gd")
 const PhoneUiScript := preload("res://systems/phone/phone_ui.gd")
+const PolishScript := preload("res://world/visual_polish.gd")
+const WeatherScript := preload("res://systems/weather/weather_system.gd")
 
 var _quality_index: int = 1
 var _sun: DirectionalLight3D
