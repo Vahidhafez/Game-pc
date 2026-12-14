@@ -1,0 +1,24 @@
+[
+  {
+    "id": "mani",
+    "name": "Mani Farahani",
+    "color": [0.2, 0.5, 0.3],
+    "offset": [-4.0, -4.0],
+    "dialogues": [
+      { "when": { "mission": "m001_green_notebook", "state": "completed", "flag": "told_mani" }, "dialogue": "mani_after_told" },
+      { "when": { "mission": "m001_green_notebook", "state": "completed" }, "dialogue": "mani_after_secret" },
+      { "when": { "mission": "m001_green_notebook", "state": "active", "objective": 2 }, "dialogue": "mani_return" },
+      { "when": { "mission": "m001_green_notebook", "state": "active" }, "dialogue": "mani_waiting" },
+      { "when": { "mission": "m001_green_notebook", "state": "not_started" }, "dialogue": "mani_intro" }
+    ]
+  },
+  {
+    "id": "yalda",
+    "name": "Yalda Sabouri",
+    "color": [0.6, 0.25, 0.5],
+    "offset": [4.0, 4.0],
+    "dialogues": [
+      { "when": {}, "dialogue": "yalda_chat" }
+    ]
+  }
+]
