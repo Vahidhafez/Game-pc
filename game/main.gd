@@ -39,6 +39,8 @@ var _hud: HudScript
 var _perf: PerfMonitorScript
 var _phone_manager: PhoneManagerScript
 var _phone_ui: PhoneUiScript
+var _polish: PolishScript
+var _weather: WeatherScript
 
 
 func _ready() -> void:
