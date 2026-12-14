@@ -36,6 +36,13 @@ class Car extends RefCounted:
 	var active: bool = false
 
 var darkness_getter: Callable
+## Returns the actor's world position (Vector3): on foot or in a vehicle.
+var actor_getter: Callable
+
+signal actor_struck(speed: float)
+
+var _bodies: Array[AnimatableBody3D] = []
+var _hit_cooldown: float = 0.0
 var _lanes: Array[Dictionary] = []
 var _signals: Node
 var _cars: Array[Car] = []
@@ -66,6 +73,7 @@ func setup(lanes: Array[Dictionary], signals: Node) -> void:
 	for _i in range(MAX_CARS):
 		_cars.append(Car.new())
 	_build_meshes()
+	_build_bodies()
 	set_quality(1)
 
 func set_quality(level: int) -> void:
@@ -83,6 +91,7 @@ func _process(delta: float) -> void:
 	if _lanes.is_empty():
 		return
 	var dt: float = minf(delta, 0.05)
+	_hit_cooldown = maxf(_hit_cooldown - dt, 0.0)
 	_night_timer -= dt
 	if _night_timer <= 0.0:
 		_night_timer = 0.5
@@ -131,6 +140,21 @@ func _update_car(car: Car, dt: float) -> void:
 			lead_gap = minf(lead_gap, other.s - CAR_LENGTH - car.s)
 	if lead_gap < 40.0:
 		v_des = minf(v_des, sqrt(2.0 * DECEL * maxf(lead_gap - 2.0, 0.0)))
+	# The actor (player on foot or driving) near this lane.
+	if actor_getter.is_valid():
+		var actor: Vector3 = actor_getter.call()
+		var lane_dir: Vector3 = lane["dir"]
+		var lane_start: Vector3 = lane["start"]
+		var rel: Vector3 = actor - (lane_start + lane_dir * car.s)
+		var along: float = rel.dot(lane_dir)
+		var lateral: float = absf(rel.cross(lane_dir).y)
+		if absf(rel.y) < 2.5 and lateral < 1.7:
+			if along > 0.0 and along < 40.0:
+				v_des = minf(v_des, sqrt(2.0 * DECEL * maxf(along - 2.5, 0.0)))
+			elif along <= 0.0 and along > -CAR_LENGTH and car.speed > 3.0 and _hit_cooldown <= 0.0:
+				_hit_cooldown = 2.0
+				actor_struck.emit(car.speed)
+
 	var rate: float = ACCEL if v_des > car.speed else DECEL * 1.5
 	car.speed = move_toward(car.speed, v_des, rate * dt)
 	car.s += car.speed * dt
@@ -144,6 +168,8 @@ func _write_transform(i: int, car: Car) -> void:
 	var center: Vector3 = lane["start"] + dir * (car.s - CAR_LENGTH * 0.5)
 	_body_mm.set_instance_transform(i, Transform3D(basis, center + Vector3(0.0, 0.55, 0.0)))
 	_cabin_mm.set_instance_transform(i, Transform3D(basis, center + basis * Vector3(0.0, 1.1, 0.25)))
+	if i < _bodies.size():
+		_bodies[i].global_transform = Transform3D(basis, center + Vector3(0.0, 0.85, 0.0))
 	for k in range(LAMP_COUNT):
 		_lamp_mm.set_instance_transform(i * LAMP_COUNT + k, Transform3D(basis, center + basis * LAMP_OFFSETS[k]))
 
@@ -154,6 +180,8 @@ func _write_hidden(i: int) -> void:
 	_cabin_mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, HIDDEN))
 	for k in range(LAMP_COUNT):
 		_lamp_mm.set_instance_transform(i * LAMP_COUNT + k, Transform3D(Basis.IDENTITY, HIDDEN))
+	if i < _bodies.size():
+		_bodies[i].global_transform = Transform3D(Basis.IDENTITY, HIDDEN)
 
 func _build_meshes() -> void:
 	var body := BoxMesh.new()
@@ -188,6 +216,20 @@ func _build_meshes() -> void:
 		_lamp_mm.set_instance_color(i * LAMP_COUNT + 3, Color(1.0, 0.1, 0.1))
 	for i in range(MAX_CARS):
 		_write_hidden(i)
+
+func _build_bodies() -> void:
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(1.8, 1.3, CAR_LENGTH)
+	for _i in range(MAX_CARS):
+		var body := AnimatableBody3D.new()
+		body.sync_to_physics = true
+		var collision := CollisionShape3D.new()
+		collision.shape = shape
+		body.add_child(collision)
+		add_child(body)
+		body.global_transform = Transform3D(Basis.IDENTITY, HIDDEN)
+		_bodies.append(body)
+
 
 func _make_mm(mesh: Mesh, instances: int, use_colors: bool) -> MultiMesh:
 	var mm := MultiMesh.new()
