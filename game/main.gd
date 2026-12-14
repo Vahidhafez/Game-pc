@@ -20,6 +20,7 @@ const PhoneManagerScript := preload("res://systems/phone/phone_manager.gd")
 const PhoneUiScript := preload("res://systems/phone/phone_ui.gd")
 const PolishScript := preload("res://world/visual_polish.gd")
 const WeatherScript := preload("res://systems/weather/weather_system.gd")
+const LightsScript := preload("res://world/street_lights.gd")
 
 var _quality_index: int = 1
 var _sun: DirectionalLight3D
@@ -41,6 +42,7 @@ var _phone_manager: PhoneManagerScript
 var _phone_ui: PhoneUiScript
 var _polish: PolishScript
 var _weather: WeatherScript
+var _lights: LightsScript
 
 
 func _ready() -> void:
@@ -51,6 +53,7 @@ func _ready() -> void:
 	_build_day_night()
 	_build_player_and_camera()
 	_build_vehicles()
+	_build_street_lights()
 	_build_gameplay()
 	_hud = HudScript.new()
 	add_child(_hud)
@@ -119,6 +122,8 @@ func _apply_quality() -> void:
 		_polish.set_quality(_quality_level())
 	if _weather != null:
 		_weather.set_quality(_quality_level())
+	if _lights != null:
+		_lights.set_quality(_quality_level())
 
 
 func _get_quality_text() -> String:
@@ -248,6 +253,14 @@ func _build_day_night() -> void:
 	_day_night.sky_material = _sky_material
 	_day_night.facade_material = _city.facade_material
 	add_child(_day_night)
+
+
+func _build_street_lights() -> void:
+	_lights = LightsScript.new()
+	_lights.darkness_getter = _day_night.get_darkness
+	_lights.actor_getter = _get_actor_position
+	add_child(_lights)
+	_lights.setup(_city.get_lamp_positions())
 
 
 func _build_player_and_camera() -> void:
