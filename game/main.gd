@@ -26,6 +26,7 @@ const TreesScript := preload("res://world/street_trees.gd")
 const DetailsScript := preload("res://world/street_details.gd")
 const SignalsScript := preload("res://world/traffic_signals.gd")
 const TrafficScript := preload("res://world/traffic_cars.gd")
+const PedsScript := preload("res://world/pedestrians.gd")
 
 var _quality_index: int = 1
 var _sun: DirectionalLight3D
@@ -53,6 +54,7 @@ var _trees: TreesScript
 var _details: DetailsScript
 var _signals: SignalsScript
 var _traffic: TrafficScript
+var _peds: PedsScript
 
 
 func _ready() -> void:
@@ -103,6 +105,11 @@ func _ready() -> void:
 	_traffic.darkness_getter = _day_night.get_darkness
 	add_child(_traffic)
 	_traffic.setup(_city.get_traffic_lanes(), _signals)
+	_peds = PedsScript.new()
+	_peds.darkness_getter = _day_night.get_darkness
+	add_child(_peds)
+	_peds.setup(_city.get_pedestrian_paths(), _signals)
+	_weather.listeners.append(_peds)
 	_apply_quality()
 	EventBus.dialogue_started.connect(_on_dialogue_started)
 	EventBus.dialogue_ended.connect(_on_dialogue_ended)
@@ -162,6 +169,8 @@ func _apply_quality() -> void:
 		_details.set_quality(_quality_level())
 	if _traffic != null:
 		_traffic.set_quality(_quality_level())
+	if _peds != null:
+		_peds.set_quality(_quality_level())
 
 
 func _get_quality_text() -> String:
