@@ -14,6 +14,7 @@ config/features=PackedStringArray("4.7", "Mobile")
 Config="*res://core/config.gd"
 EventBus="*res://core/event_bus.gd"
 SaveSystem="*res://core/save_system.gd"
+GameState="*res://core/game_state.gd"
 
 [display]
 
