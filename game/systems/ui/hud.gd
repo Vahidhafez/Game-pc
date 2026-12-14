@@ -14,7 +14,7 @@ func _ready() -> void:
 	_info.position = Vector2(16.0, 12.0)
 	_controls = _make_label(13)
 	_controls.position = Vector2(16.0, 150.0)
-	_controls.text = "WASD move | Shift run | Space jump | Mouse look | F interact | F5 save | F9 load | T +2h | F2 quality | Esc free mouse"
+	_controls.text = "WASD move | Shift run | Space jump | Mouse look | F interact | F5 save | F9 load | T +2h | F2 quality | F3 perf | F4 report | Esc free mouse"
 	_hint = _make_label(22)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE, Control.PRESET_MODE_MINSIZE, 80)
