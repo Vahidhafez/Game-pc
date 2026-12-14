@@ -123,59 +123,28 @@ func get_lamp_positions() -> Array[Vector3]:
 		var road_z: float = _origin + j * _pitch
 		for i in range(grid_size):
 			var start_x: float = _origin + i * _pitch
-			var distance_along: float = 8.0
-			while distance_along < block_size:
+			for distance_along in [7.5, 26.0]:
 				var lamp_x: float = start_x + distance_along
 				for side in [-1.0, 1.0]:
 					_append_lamp_if_clear(result, Vector3(lamp_x, 0.05, road_z + side * side_offset))
-				distance_along += 24.0
 	for i in range(grid_size + 1):
 		var road_x: float = _origin + i * _pitch
 		for j in range(grid_size):
 			var start_z: float = _origin + j * _pitch
-			var distance_along: float = 8.0
-			while distance_along < block_size:
+			for distance_along in [7.5, 26.0]:
 				var lamp_z: float = start_z + distance_along
 				for side in [-1.0, 1.0]:
 					_append_lamp_if_clear(result, Vector3(road_x + side * side_offset, 0.05, lamp_z))
-				distance_along += 24.0
 	return result
 
 
 func _append_lamp_if_clear(result: Array[Vector3], position: Vector3) -> void:
 	var point := Vector2(position.x, position.z)
 	for bounds in _building_bounds:
-		if bounds.grow(0.35).has_point(point):
+		if bounds.has_point(point):
+			return
+	for existing in result:
+		if existing.distance_squared_to(position) < 0.25:
 			return
 	result.append(position)
-
-func _build_lamps() -> void:
-	var positions: Array[Vector3] = []
-	var half := block_size / 2.0 - 1.5
-	for i in range(grid_size):
-		for j in range(grid_size):
-			var c := _block_center(i, j)
-			for sx in [-1.0, 1.0]:
-				for sz in [-1.0, 1.0]:
-					positions.append(Vector3(c.x + sx * half, 0.0, c.z + sz * half))
-	var post := CylinderMesh.new()
-	post.top_radius = 0.07
-	post.bottom_radius = 0.09
-	post.height = 5.0
-	_add_multimesh(positions, post, CityMaterials.make_flat(Color(0.1, 0.1, 0.11), 0.6), 2.5)
-	var head := SphereMesh.new()
-	head.radius = 0.3
-	head.height = 0.6
-	_add_multimesh(positions, head, CityMaterials.make_lamp_head(), 5.1)
-
-func _add_multimesh(positions: Array[Vector3], mesh: Mesh, mat: Material, y: float) -> void:
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = mesh
-	mm.instance_count = positions.size()
-	for k in range(positions.size()):
-		mm.set_instance_transform(k, Transform3D(Basis(), positions[k] + Vector3(0.0, y, 0.0)))
-	var inst := MultiMeshInstance3D.new()
-	inst.multimesh = mm
-	inst.material_override = mat
-	add_child(inst)
+	
