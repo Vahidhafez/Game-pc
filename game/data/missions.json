@@ -1,0 +1,12 @@
+[
+  {
+    "id": "m001_green_notebook",
+    "title": "The Green Notebook (test mission)",
+    "reward": { "money": 500, "flags": ["found_green_notebook"] },
+    "objectives": [
+      { "type": "reach", "text": "Go to your father's old garage", "offset": [52.0, 0.0], "radius": 7.0 },
+      { "type": "collect", "text": "Find the green notebook", "offset": [54.0, 3.0], "item": "Green Notebook" },
+      { "type": "talk", "text": "Return to Mani", "npc_id": "mani" }
+    ]
+  }
+]
