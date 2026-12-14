@@ -11,27 +11,50 @@ var _pitch: float = -0.25
 var _arm: SpringArm3D
 var _camera: Camera3D
 
+
 func _ready() -> void:
 	_arm = SpringArm3D.new()
 	_arm.spring_length = distance
 	_arm.margin = 0.2
 	_arm.rotation.x = _pitch
-	if target != null:
-		_arm.add_excluded_object(target.get_rid())
-		global_position = target.global_position + Vector3.UP * height_offset
 	add_child(_arm)
+
 	_camera = Camera3D.new()
 	_arm.add_child(_camera)
 	_camera.current = true
 	_camera.near = 0.1
 	_camera.far = 600.0
+
+	if target != null:
+		global_position = target.global_position + Vector3.UP * height_offset
+		_exclude_target_from_arm()
+
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func set_target(new_target: Node3D, new_distance: float, new_height: float) -> void:
+	target = new_target
+	distance = new_distance
+	height_offset = new_height
+	if _arm == null:
+		return
+	_arm.spring_length = distance
+	_exclude_target_from_arm()
+
+
+func _exclude_target_from_arm() -> void:
+	_arm.clear_excluded_objects()
+	var body := target as CollisionObject3D
+	if body != null:
+		_arm.add_excluded_object(body.get_rid())
+
 
 func _process(delta: float) -> void:
 	if target == null:
 		return
 	var wanted := target.global_position + Vector3.UP * height_offset
 	global_position = global_position.lerp(wanted, clampf(follow_speed * delta, 0.0, 1.0))
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
