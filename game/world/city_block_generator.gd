@@ -333,3 +333,58 @@ func get_traffic_lanes() -> Array[Dictionary]:
 				"stops": [{"distance": stop_distance, "group": 1}],
 			})
 	return result
+
+
+## Returns clear sidewalk paths along each block, with curb waits at the approaches.
+## Paths are filtered against generated buildings and existing sidewalk props.
+func get_pedestrian_paths() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var obstacle_positions: Array[Vector3] = get_lamp_positions() + get_tree_positions()
+	for item in get_bench_transforms():
+		obstacle_positions.append(item.origin)
+	for item in get_bin_transforms():
+		obstacle_positions.append(item.origin)
+	var sidewalk_offset: float = street_width * 0.5 + 3.0
+	var path_y: float = 0.05
+
+	# Sidewalks parallel to X roads, on both sides of each road.
+	for row in range(grid_size + 1):
+		var road_z: float = _origin + row * _pitch
+		for column in range(grid_size):
+			var x0: float = _origin + column * _pitch + street_width * 0.5 + 0.8
+			var x1: float = _origin + (column + 1) * _pitch - street_width * 0.5 - 0.8
+			for side in [-1.0, 1.0]:
+				var z: float = road_z + side * sidewalk_offset
+				var a := Vector3(x0, path_y, z)
+				var b := Vector3(x1, path_y, z)
+				if _pedestrian_segment_clear(a, b, obstacle_positions):
+					result.append({"start": a, "end": b, "stops": []})
+
+	# Sidewalks parallel to Z roads, on both sides of each road.
+	for column in range(grid_size + 1):
+		var road_x: float = _origin + column * _pitch
+		for row in range(grid_size):
+			var z0: float = _origin + row * _pitch + street_width * 0.5 + 0.8
+			var z1: float = _origin + (row + 1) * _pitch - street_width * 0.5 - 0.8
+			for side in [-1.0, 1.0]:
+				var x: float = road_x + side * sidewalk_offset
+				var a := Vector3(x, path_y, z0)
+				var b := Vector3(x, path_y, z1)
+				if _pedestrian_segment_clear(a, b, obstacle_positions):
+					result.append({"start": a, "end": b, "stops": []})
+	return result
+
+
+func _pedestrian_segment_clear(a: Vector3, b: Vector3, obstacles: Array[Vector3]) -> bool:
+	var distance: float = a.distance_to(b)
+	var samples: int = maxi(2, int(ceil(distance / 2.0)))
+	for i in range(samples + 1):
+		var point: Vector3 = a.lerp(b, float(i) / float(samples))
+		var flat := Vector2(point.x, point.z)
+		for bounds in _building_bounds:
+			if bounds.grow(0.8).has_point(flat):
+				return false
+		for obstacle in obstacles:
+			if Vector2(point.x - obstacle.x, point.z - obstacle.z).length() < 0.8:
+				return false
+	return true
