@@ -124,6 +124,14 @@ func _get_quality_text() -> String:
 	return str(GraphicsSettings.ORDER[_quality_index])
 
 
+func _quality_level() -> int:
+	if _quality_index <= 0:
+		return 0
+	if _quality_index >= GraphicsSettings.ORDER.size() - 1:
+		return 2
+	return 1
+
+
 func _get_actor_position() -> Vector3:
 	return _vehicle_manager.get_actor_position()
 
