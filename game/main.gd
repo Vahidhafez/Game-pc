@@ -15,6 +15,7 @@ const NpcManagerScript := preload("res://systems/npc/npc_manager.gd")
 const DialogueManagerScript := preload("res://systems/dialogue/dialogue_manager.gd")
 const DialogueUiScript := preload("res://systems/dialogue/dialogue_ui.gd")
 const HudScript := preload("res://systems/ui/hud.gd")
+const PerfMonitorScript := preload("res://systems/debug/perf_monitor.gd")
 
 var _quality_index: int = 1
 var _sun: DirectionalLight3D
@@ -31,6 +32,7 @@ var _npc_manager: NpcManagerScript
 var _dialogue_manager: DialogueManagerScript
 var _dialogue_ui: DialogueUiScript
 var _hud: HudScript
+var _perf: PerfMonitorScript
 
 func _ready() -> void:
 	InputSetup.register()
@@ -43,6 +45,9 @@ func _ready() -> void:
 	_build_gameplay()
 	_hud = HudScript.new()
 	add_child(_hud)
+	_perf = PerfMonitorScript.new()
+	_perf.context_getter = _get_quality_text
+	add_child(_perf)
 	_apply_quality()
 	EventBus.dialogue_started.connect(_on_dialogue_started)
 	EventBus.dialogue_ended.connect(_on_dialogue_ended)
@@ -81,6 +86,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _apply_quality() -> void:
 	GraphicsSettings.apply(GraphicsSettings.ORDER[_quality_index], get_viewport(), _sun, _env)
+
+func _get_quality_text() -> String:
+	return str(GraphicsSettings.ORDER[_quality_index])
+
 
 func _get_actor_position() -> Vector3:
 	return _vehicle_manager.get_actor_position()
