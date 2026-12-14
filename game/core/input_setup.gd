@@ -15,6 +15,11 @@ static func register() -> void:
 	_add_key("time_plus", KEY_T)
 	_add_key("cycle_quality", KEY_F2)
 	_add_key("interact", KEY_F)
+	_add_key("quick_save", KEY_F5)
+	_add_key("quick_load", KEY_F9)
+	_add_key("choice_1", KEY_1)
+	_add_key("choice_2", KEY_2)
+	_add_key("choice_3", KEY_3)
 
 
 static func _add_key(action: StringName, keycode: Key) -> void:
