@@ -21,6 +21,8 @@ const PhoneUiScript := preload("res://systems/phone/phone_ui.gd")
 const PolishScript := preload("res://world/visual_polish.gd")
 const WeatherScript := preload("res://systems/weather/weather_system.gd")
 const LightsScript := preload("res://world/street_lights.gd")
+const AtmosphereScript := preload("res://world/atmosphere.gd")
+const TreesScript := preload("res://world/street_trees.gd")
 
 var _quality_index: int = 1
 var _sun: DirectionalLight3D
@@ -43,6 +45,8 @@ var _phone_ui: PhoneUiScript
 var _polish: PolishScript
 var _weather: WeatherScript
 var _lights: LightsScript
+var _atmosphere: AtmosphereScript
+var _trees: TreesScript
 
 
 func _ready() -> void:
@@ -73,6 +77,15 @@ func _ready() -> void:
 	_weather.polish = _polish
 	_weather.actor_getter = _get_actor_position
 	add_child(_weather)
+	_atmosphere = AtmosphereScript.new()
+	_atmosphere.environment = _env
+	_atmosphere.darkness_getter = _day_night.get_darkness
+	add_child(_atmosphere)
+	_trees = TreesScript.new()
+	add_child(_trees)
+	_trees.setup(_city.get_tree_positions())
+	_weather.listeners.append(_atmosphere)
+	_weather.listeners.append(_trees)
 	_apply_quality()
 	EventBus.dialogue_started.connect(_on_dialogue_started)
 	EventBus.dialogue_ended.connect(_on_dialogue_ended)
@@ -124,6 +137,10 @@ func _apply_quality() -> void:
 		_weather.set_quality(_quality_level())
 	if _lights != null:
 		_lights.set_quality(_quality_level())
+	if _atmosphere != null:
+		_atmosphere.set_quality(_quality_level())
+	if _trees != null:
+		_trees.set_quality(_quality_level())
 
 
 func _get_quality_text() -> String:
