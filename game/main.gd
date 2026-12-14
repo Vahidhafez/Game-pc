@@ -104,6 +104,8 @@ func _ready() -> void:
 	_traffic = TrafficScript.new()
 	_traffic.darkness_getter = _day_night.get_darkness
 	add_child(_traffic)
+	_traffic.actor_getter = _get_actor_position
+	_traffic.actor_struck.connect(_on_actor_struck)
 	_traffic.setup(_city.get_traffic_lanes(), _signals)
 	_peds = PedsScript.new()
 	_peds.darkness_getter = _day_night.get_darkness
@@ -183,6 +185,10 @@ func _quality_level() -> int:
 	if _quality_index >= GraphicsSettings.ORDER.size() - 1:
 		return 2
 	return 1
+
+
+func _on_actor_struck(speed: float) -> void:
+	EventBus.notify.emit("Hit by a car! (%d km/h)" % int(speed * 3.6))
 
 
 func _get_actor_position() -> Vector3:
