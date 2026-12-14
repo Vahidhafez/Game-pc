@@ -81,7 +81,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	_hud.set_info("%s  v%s\nFPS: %d\nTime: %s\nQuality: %s\nMoney: $%d\nPhone [P]: %s" % [
+	_hud.set_info("%s  v%s\nFPS: %d\nTime: %s (%s)\nQuality: %s\nMoney: $%d\nPhone [P]: %s" % [
 		Config.game_title,
 		Config.build_version,
 		Engine.get_frames_per_second(),
