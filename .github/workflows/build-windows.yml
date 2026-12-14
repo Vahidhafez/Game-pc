@@ -43,19 +43,11 @@ jobs:
           test -d tpl_tmp/templates
           cp -a tpl_tmp/templates/. "${HOME}/.local/share/godot/export_templates/${GODOT_VERSION}.stable/"
 
-      - name: Import project
-        shell: bash
-        run: ./godot --headless --path game --editor --import
-
-      - name: Smoke test (run main scene headless)
+      - name: Check Godot scripts
         shell: bash
         run: |
-          set -o pipefail
-          ./godot --headless --path game --quit-after 10 2>&1 | tee smoke.log
-          if grep -E "SCRIPT ERROR|Parse Error|ERROR:" smoke.log; then
-            echo "Godot reported errors during the smoke test."
-            exit 1
-          fi
+          chmod +x tools/check_project.sh
+          ./tools/check_project.sh ./godot
 
       - name: Export Windows build
         shell: bash

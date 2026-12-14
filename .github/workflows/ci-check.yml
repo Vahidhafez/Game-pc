@@ -8,6 +8,9 @@ on:
 permissions:
   contents: read
 
+env:
+  GODOT_VERSION: "4.7.2"
+
 jobs:
   structure:
     name: Validate repository scaffold
@@ -39,3 +42,22 @@ jobs:
             python3 -m json.tool "$file" > /dev/null
           done < <(find game/data -type f -name '*.json' -print0)
           echo "JSON validation OK"
+
+      - name: Install Godot
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          wget -q "${BASE}/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip" -O godot.zip
+          unzip -q godot.zip
+          ENGINE_BINARY="Godot_v${GODOT_VERSION}-stable_linux.x86_64"
+          test -f "${ENGINE_BINARY}"
+          mv "${ENGINE_BINARY}" godot
+          chmod +x godot
+          ./godot --version
+
+      - name: Check Godot scripts
+        shell: bash
+        run: |
+          chmod +x tools/check_project.sh
+          ./tools/check_project.sh ./godot
