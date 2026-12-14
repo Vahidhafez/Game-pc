@@ -58,4 +58,6 @@ jobs:
 
       - name: Check Godot scripts
         shell: bash
-        run: bash tools/check_project.sh ./godot
+        run: |
+          chmod +x tools/check_project.sh
+          ./tools/check_project.sh ./godot
