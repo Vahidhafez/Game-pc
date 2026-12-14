@@ -58,8 +58,11 @@ func setup(paths: Array[Dictionary], signals: Node) -> void:
 	for _i in range(MAX_WALKERS):
 		var w := Walker.new()
 		w.path = _rng.randi_range(0, _paths.size() - 1)
-		w.p = _rng.randf() * float(_paths[w.path]["length"])
 		w.dir = 1 if _rng.randf() < 0.5 else -1
+		if not (_paths[w.path]["stops"] as Array).is_empty():
+			w.p = 0.0 if w.dir > 0 else float(_paths[w.path]["length"])
+		else:
+			w.p = _rng.randf() * float(_paths[w.path]["length"])
 		w.speed = _rng.randf_range(WALK_MIN, WALK_MAX)
 		w.phase = _rng.randf() * TAU
 		_walkers.append(w)
