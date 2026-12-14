@@ -86,6 +86,7 @@ func _process(_delta: float) -> void:
 		Config.build_version,
 		Engine.get_frames_per_second(),
 		_day_night.get_time_text(),
+		_weather.get_state_label(),
 		GraphicsSettings.ORDER[_quality_index],
 		GameState.money,
 		_phone_manager.get_status_text(),
