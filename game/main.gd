@@ -114,6 +114,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _apply_quality() -> void:
 	GraphicsSettings.apply(GraphicsSettings.ORDER[_quality_index], get_viewport(), _sun, _env)
+	if _polish != null:
+		_polish.set_quality(_quality_level())
+	if _weather != null:
+		_weather.set_quality(_quality_level())
 
 
 func _get_quality_text() -> String:
