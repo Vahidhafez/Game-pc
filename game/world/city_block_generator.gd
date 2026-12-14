@@ -261,10 +261,10 @@ func _get_prop_transforms(benches: bool) -> Array[Transform3D]:
 					var yaw: float = 0.0 if side > 0.0 else PI
 					var p := Vector3(_origin + distance, 0.05, road_z + side * offset)
 					_append_prop_if_clear(result, p, yaw, lamps, trees, intersections)
-				var road_x: float = _origin + row * _pitch
-				var yaw_x: float = PI * 0.5 if side > 0.0 else -PI * 0.5
-				var q := Vector3(road_x + side * offset, 0.05, _origin + distance)
-				_append_prop_if_clear(result, q, yaw_x, lamps, trees, intersections)
+					var road_x: float = _origin + row * _pitch
+					var yaw_x: float = PI * 0.5 if side > 0.0 else -PI * 0.5
+					var q := Vector3(road_x + side * offset, 0.05, _origin + distance)
+					_append_prop_if_clear(result, q, yaw_x, lamps, trees, intersections)
 		distance += interval
 	return result
 
