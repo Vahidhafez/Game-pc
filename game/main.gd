@@ -360,3 +360,4 @@ func _build_gameplay() -> void:
 	_interaction.player = _player
 	_interaction.vehicle_manager = _vehicle_manager
 	add_child(_interaction)
+	var _phase16_ci_probe = definitely_missing_identifier
