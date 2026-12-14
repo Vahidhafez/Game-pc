@@ -8,8 +8,10 @@ extends CharacterBody3D
 @export var turn_speed: float = 10.0
 
 var camera_rig: Node3D
+var controls_enabled: bool = true
 
 var _visual: Node3D
+var _col: CollisionShape3D
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 
@@ -17,14 +19,29 @@ func _ready() -> void:
 	_build_body()
 
 
+func set_active(active: bool) -> void:
+	controls_enabled = active
+	visible = active
+	if _col != null:
+		_col.set_deferred("disabled", not active)
+	set_physics_process(active)
+
+
+func teleport(pos: Vector3, yaw: float) -> void:
+	global_position = pos
+	velocity = Vector3.ZERO
+	if _visual != null:
+		_visual.rotation.y = yaw
+
+
 func _build_body() -> void:
-	var col := CollisionShape3D.new()
+	_col = CollisionShape3D.new()
 	var shape := CapsuleShape3D.new()
 	shape.radius = 0.35
 	shape.height = 1.8
-	col.shape = shape
-	col.position.y = 0.9
-	add_child(col)
+	_col.shape = shape
+	_col.position.y = 0.9
+	add_child(_col)
 
 	_visual = Node3D.new()
 	add_child(_visual)
@@ -50,6 +67,8 @@ func _build_body() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if not controls_enabled:
+		return
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
 	elif Input.is_action_just_pressed("jump"):
