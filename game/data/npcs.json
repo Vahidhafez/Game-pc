@@ -5,6 +5,7 @@
     "color": [0.2, 0.5, 0.3],
     "offset": [-4.0, -4.0],
     "dialogues": [
+      { "when": { "mission": "m001_green_notebook", "state": "completed", "flag": "told_mani", "rel_npc": "mani", "rel_min": 20 }, "dialogue": "mani_after_close" },
       { "when": { "mission": "m001_green_notebook", "state": "completed", "flag": "told_mani" }, "dialogue": "mani_after_told" },
       { "when": { "mission": "m001_green_notebook", "state": "completed" }, "dialogue": "mani_after_secret" },
       { "when": { "mission": "m001_green_notebook", "state": "active", "objective": 2 }, "dialogue": "mani_return" },
@@ -18,6 +19,7 @@
     "color": [0.6, 0.25, 0.5],
     "offset": [4.0, 4.0],
     "dialogues": [
+      { "when": { "flag": "met_yalda" }, "dialogue": "yalda_again" },
       { "when": {}, "dialogue": "yalda_chat" }
     ]
   }

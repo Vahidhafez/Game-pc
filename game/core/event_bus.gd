@@ -29,3 +29,11 @@ signal dialogue_ended(npc_id: String, dialogue_id: String)
 signal dialogue_action(action: String)
 @warning_ignore("unused_signal")
 signal notify(message: String)
+@warning_ignore("unused_signal")
+signal phone_opened
+@warning_ignore("unused_signal")
+signal phone_closed
+@warning_ignore("unused_signal")
+signal message_received(message_id: String)
+@warning_ignore("unused_signal")
+signal relationship_changed(npc_id: String, value: int)

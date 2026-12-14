@@ -1,0 +1,39 @@
+{
+  "contacts": {
+    "raha": { "name": "Raha Rad", "role": "Sister" },
+    "mani": { "name": "Mani Farahani", "role": "Mechanic and tow-truck driver" },
+    "yalda": { "name": "Yalda Sabouri", "role": "Journalist" }
+  },
+  "messages": {
+    "raha_last": {
+      "from": "raha",
+      "text": "Arman, if you get this, don't call me back. Dad's green notebook is in the garage. Please don't trust anyone."
+    },
+    "mani_welcome": {
+      "from": "mani",
+      "text": "Mani here. This is my number. If you need a tow or a mechanic, call me."
+    },
+    "yalda_number": {
+      "from": "yalda",
+      "text": "This is Yalda. Save my number. When you're ready to talk, I'll be listening."
+    },
+    "mani_after_told": {
+      "from": "mani",
+      "text": "Arman, about that notebook... I can't stop thinking about it. We should meet soon. There are things I need to tell you."
+    },
+    "mani_after_secret": {
+      "from": "mani",
+      "text": "You didn't tell me much today. I get it, trust takes time. If you need a mechanic, you know the number."
+    },
+    "yalda_after_mission": {
+      "from": "yalda",
+      "text": "I hear you've been to your father's old garage. People in this city talk. Call me when you want the truth."
+    }
+  },
+  "triggers": [
+    { "event": "game_started", "message": "raha_last" },
+    { "event": "mission_completed", "id": "m001_green_notebook", "flag": "told_mani", "message": "mani_after_told" },
+    { "event": "mission_completed", "id": "m001_green_notebook", "no_flag": "told_mani", "message": "mani_after_secret" },
+    { "event": "mission_completed", "id": "m001_green_notebook", "flag": "met_yalda", "message": "yalda_after_mission" }
+  ]
+}

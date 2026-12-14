@@ -9,12 +9,12 @@
         "speaker": "Arman",
         "text": "(How much should I tell him?)",
         "choices": [
-          { "text": "She said Dad's green notebook is in the garage. I'm going to get it.", "actions": ["set_flag:told_mani"], "next": "n5a" },
-          { "text": "It's nothing. I just want to see the old garage.", "actions": ["set_flag:kept_secret"], "next": "n5b" }
+          { "text": "She said Dad's green notebook is in the garage. I'm going to get it.", "actions": ["set_flag:told_mani", "add_rel:mani:10"], "next": "n5a" },
+          { "text": "It's nothing. I just want to see the old garage.", "actions": ["set_flag:kept_secret", "add_rel:mani:-5"], "next": "n5b" }
         ]
       },
-      "n5a": { "speaker": "Mani", "text": "The green notebook... Dad's? Right. Go check the garage. I'll wait here.", "actions": ["start_mission:m001_green_notebook"] },
-      "n5b": { "speaker": "Mani", "text": "Sure. The garage is where you left it. Go on, I'll be here.", "actions": ["start_mission:m001_green_notebook"] }
+      "n5a": { "speaker": "Mani", "text": "The green notebook... Dad's? Right. Go check the garage. I'll wait here. Here's my number, just in case.", "actions": ["start_mission:m001_green_notebook", "send_message:mani_welcome"] },
+      "n5b": { "speaker": "Mani", "text": "Sure. The garage is where you left it. Go on, I'll be here. Take my number anyway.", "actions": ["start_mission:m001_green_notebook", "send_message:mani_welcome"] }
     }
   },
   "mani_waiting": {
@@ -32,12 +32,19 @@
         "speaker": "Arman",
         "text": "(Show him or not?)",
         "choices": [
-          { "text": "Pages of numbers and old project notes. I need to figure out what they mean.", "actions": ["set_flag:showed_mani_notebook"], "next": "n4a" },
-          { "text": "I'm not sharing it yet.", "next": "n4b" }
+          { "text": "Pages of numbers and old project notes. I need to figure out what they mean.", "actions": ["set_flag:showed_mani_notebook", "add_rel:mani:10"], "next": "n4a" },
+          { "text": "I'm not sharing it yet.", "actions": ["add_rel:mani:-3"], "next": "n4b" }
         ]
       },
       "n4a": { "speaker": "Mani", "text": "Then be careful who you show it to. Some people would do a lot for that." },
       "n4b": { "speaker": "Mani", "text": "Fair enough. Trust is earned. Just watch your back." }
+    }
+  },
+  "mani_after_close": {
+    "start": "n1",
+    "nodes": {
+      "n1": { "speaker": "Mani", "text": "Arman. Whatever that notebook turns out to be, I've got your back. There's something I should tell you, but not here.", "next": "n2" },
+      "n2": { "speaker": "Mani", "text": "Check your phone later." }
     }
   },
   "mani_after_told": {
@@ -57,7 +64,13 @@
     "nodes": {
       "n1": { "speaker": "Yalda", "text": "You're Arman Rad, right? I'm Yalda. I write about what this city would rather keep quiet.", "next": "n2" },
       "n2": { "speaker": "Arman", "text": "Not interested in ending up in a story.", "next": "n3" },
-      "n3": { "speaker": "Yalda", "text": "Everyone's in a story. Call me if you change your mind.", "actions": ["set_flag:met_yalda"] }
+      "n3": { "speaker": "Yalda", "text": "Everyone's in a story. I'll send you my number. Call me if you change your mind.", "actions": ["set_flag:met_yalda", "add_rel:yalda:5", "send_message:yalda_number"] }
+    }
+  },
+  "yalda_again": {
+    "start": "n1",
+    "nodes": {
+      "n1": { "speaker": "Yalda", "text": "Changed your mind about the story? My number is already in your phone." }
     }
   }
 }

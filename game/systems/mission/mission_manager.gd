@@ -39,6 +39,8 @@ func matches(cond: Dictionary) -> bool:
 		return false
 	if cond.has("no_flag") and GameState.has_flag(str(cond["no_flag"])):
 		return false
+	if cond.has("rel_min") and GameState.get_relationship(str(cond.get("rel_npc", ""))) < int(cond["rel_min"]):
+		return false
 	var mission_id := str(cond.get("mission", ""))
 	if mission_id == "":
 		return true
@@ -180,7 +182,7 @@ func _complete(m: Dictionary) -> void:
 	GameState.completed_missions.append(mission_id)
 	var reward: Dictionary = m.get("reward", {})
 	var money: int = int(reward.get("money", 0))
-	GameState.money += money
+	GameState.add_money(money, "Mission: %s" % str(m.get("title", mission_id)))
 	for f in reward.get("flags", []):
 		GameState.set_flag(str(f))
 	EventBus.mission_completed.emit(mission_id)
