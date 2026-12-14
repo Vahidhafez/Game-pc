@@ -14,6 +14,7 @@ const MIX_RATE := 22050.0
 
 var polish: PolishScript
 var actor_getter: Callable
+var listeners: Array[Node] = []
 
 var _state: String = "clear"
 var _gloom: float = 0.0
@@ -73,6 +74,9 @@ func _process(delta: float) -> void:
 	_rain_amount = move_toward(_rain_amount, target_rain, delta * 0.15)
 	if polish != null:
 		polish.set_weather(_gloom)
+	for listener in listeners:
+		if is_instance_valid(listener):
+			listener.set_weather(_gloom)
 	_update_rain()
 	_update_cycle(delta)
 	_update_lightning(delta)

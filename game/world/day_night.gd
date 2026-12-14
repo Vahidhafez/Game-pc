@@ -54,7 +54,6 @@ func _apply() -> void:
 		sky_material.ground_horizon_color = horizon
 		sky_material.ground_bottom_color = top.darkened(0.5)
 	environment.ambient_light_energy = lerpf(0.5, 1.0, day)
-	environment.fog_light_color = horizon
-	environment.fog_density = 0.002
+	# Fog is owned by atmosphere.gd so day/night updates do not overwrite weather fog.
 	if facade_material != null:
 		facade_material.set_shader_parameter("night", 1.0 - day)
