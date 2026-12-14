@@ -70,5 +70,5 @@ func _unhandled_input(event: InputEvent) -> void:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		return
 	var click := event as InputEventMouseButton
-	if click != null and click.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	if click != null and click.pressed and not GameState.input_locked and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

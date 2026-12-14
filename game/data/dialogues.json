@@ -1,0 +1,63 @@
+{
+  "mani_intro": {
+    "start": "n1",
+    "nodes": {
+      "n1": { "speaker": "Mani", "text": "Arman? Is that really you? Six years, and you just walk back into the city like nothing happened.", "next": "n2" },
+      "n2": { "speaker": "Arman", "text": "Hey, Mani. I'm looking for Raha. She sent me a message before she disappeared.", "next": "n3" },
+      "n3": { "speaker": "Mani", "text": "Raha... Yeah. People have been asking about her. Whatever you're digging into, be careful.", "next": "n4" },
+      "n4": {
+        "speaker": "Arman",
+        "text": "(How much should I tell him?)",
+        "choices": [
+          { "text": "She said Dad's green notebook is in the garage. I'm going to get it.", "actions": ["set_flag:told_mani"], "next": "n5a" },
+          { "text": "It's nothing. I just want to see the old garage.", "actions": ["set_flag:kept_secret"], "next": "n5b" }
+        ]
+      },
+      "n5a": { "speaker": "Mani", "text": "The green notebook... Dad's? Right. Go check the garage. I'll wait here.", "actions": ["start_mission:m001_green_notebook"] },
+      "n5b": { "speaker": "Mani", "text": "Sure. The garage is where you left it. Go on, I'll be here.", "actions": ["start_mission:m001_green_notebook"] }
+    }
+  },
+  "mani_waiting": {
+    "start": "n1",
+    "nodes": {
+      "n1": { "speaker": "Mani", "text": "The garage is on the east side. Look for the green light. I'm not going anywhere." }
+    }
+  },
+  "mani_return": {
+    "start": "n1",
+    "nodes": {
+      "n1": { "speaker": "Arman", "text": "I found it. Dad's green notebook.", "next": "n2" },
+      "n2": { "speaker": "Mani", "text": "...So it was real. What's inside?", "next": "n3" },
+      "n3": {
+        "speaker": "Arman",
+        "text": "(Show him or not?)",
+        "choices": [
+          { "text": "Pages of numbers and old project notes. I need to figure out what they mean.", "actions": ["set_flag:showed_mani_notebook"], "next": "n4a" },
+          { "text": "I'm not sharing it yet.", "next": "n4b" }
+        ]
+      },
+      "n4a": { "speaker": "Mani", "text": "Then be careful who you show it to. Some people would do a lot for that." },
+      "n4b": { "speaker": "Mani", "text": "Fair enough. Trust is earned. Just watch your back." }
+    }
+  },
+  "mani_after_told": {
+    "start": "n1",
+    "nodes": {
+      "n1": { "speaker": "Mani", "text": "Good to see you again, Arman. Anything you need, ask. Really." }
+    }
+  },
+  "mani_after_secret": {
+    "start": "n1",
+    "nodes": {
+      "n1": { "speaker": "Mani", "text": "You found what you were looking for, huh? You could've told me more." }
+    }
+  },
+  "yalda_chat": {
+    "start": "n1",
+    "nodes": {
+      "n1": { "speaker": "Yalda", "text": "You're Arman Rad, right? I'm Yalda. I write about what this city would rather keep quiet.", "next": "n2" },
+      "n2": { "speaker": "Arman", "text": "Not interested in ending up in a story.", "next": "n3" },
+      "n3": { "speaker": "Yalda", "text": "Everyone's in a story. Call me if you change your mind.", "actions": ["set_flag:met_yalda"] }
+    }
+  }
+}
