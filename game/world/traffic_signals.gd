@@ -134,3 +134,16 @@ func _build_lamps(corners: Array[Vector3]) -> void:
 	inst.multimesh = _lamps
 	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(inst)
+
+
+## Seconds until the selected signal group becomes green.
+func seconds_until_green(group: int) -> float:
+	var green_phase: int = 0 if group == 0 else 3
+	if _phase == green_phase:
+		return 0.0
+	var t: float = PHASE_TIME[_phase] - _timer
+	var p: int = (_phase + 1) % PHASE_TIME.size()
+	while p != green_phase:
+		t += PHASE_TIME[p]
+		p = (p + 1) % PHASE_TIME.size()
+	return t
