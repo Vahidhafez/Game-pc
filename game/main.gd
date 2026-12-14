@@ -1,5 +1,5 @@
 extends Node3D
-## Phase-6 scene: city, day/night, player, vehicles, NPCs, dialogue, missions, save/load.
+## Phase-8 scene: city, day/night, player, vehicles, phone, dialogue, missions, save/load.
 
 const InputSetup := preload("res://core/input_setup.gd")
 const GraphicsSettings := preload("res://core/graphics_settings.gd")
@@ -16,6 +16,8 @@ const DialogueManagerScript := preload("res://systems/dialogue/dialogue_manager.
 const DialogueUiScript := preload("res://systems/dialogue/dialogue_ui.gd")
 const HudScript := preload("res://systems/ui/hud.gd")
 const PerfMonitorScript := preload("res://systems/debug/perf_monitor.gd")
+const PhoneManagerScript := preload("res://systems/phone/phone_manager.gd")
+const PhoneUiScript := preload("res://systems/phone/phone_ui.gd")
 
 var _quality_index: int = 1
 var _sun: DirectionalLight3D
@@ -33,6 +35,9 @@ var _dialogue_manager: DialogueManagerScript
 var _dialogue_ui: DialogueUiScript
 var _hud: HudScript
 var _perf: PerfMonitorScript
+var _phone_manager: PhoneManagerScript
+var _phone_ui: PhoneUiScript
+
 
 func _ready() -> void:
 	InputSetup.register()
@@ -48,21 +53,31 @@ func _ready() -> void:
 	_perf = PerfMonitorScript.new()
 	_perf.context_getter = _get_quality_text
 	add_child(_perf)
+	_phone_manager = PhoneManagerScript.new()
+	add_child(_phone_manager)
+	_phone_ui = PhoneUiScript.new()
+	_phone_ui.manager = _phone_manager
+	_phone_ui.can_open = _can_open_phone
+	add_child(_phone_ui)
 	_apply_quality()
 	EventBus.dialogue_started.connect(_on_dialogue_started)
 	EventBus.dialogue_ended.connect(_on_dialogue_ended)
+	EventBus.phone_opened.connect(_on_phone_opened)
+	EventBus.phone_closed.connect(_on_phone_closed)
 	EventBus.mission_completed.connect(_on_mission_completed)
 	EventBus.game_started.emit()
 	print("%s v%s started" % [Config.game_title, Config.build_version])
 
+
 func _process(_delta: float) -> void:
-	_hud.set_info("%s  v%s\nFPS: %d\nTime: %s\nQuality: %s\nMoney: $%d" % [
+	_hud.set_info("%s  v%s\nFPS: %d\nTime: %s\nQuality: %s\nMoney: $%d\nPhone [P]: %s" % [
 		Config.game_title,
 		Config.build_version,
 		Engine.get_frames_per_second(),
 		_day_night.get_time_text(),
 		GraphicsSettings.ORDER[_quality_index],
 		GameState.money,
+		_phone_manager.get_status_text(),
 	])
 	_hud.set_hint(_interaction.get_hint())
 	if _vehicle_manager.is_driving():
@@ -70,6 +85,7 @@ func _process(_delta: float) -> void:
 	else:
 		_hud.set_speed("")
 	_hud.set_objective(_mission_manager.get_objective_text())
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	if GameState.input_locked:
@@ -84,8 +100,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("quick_load"):
 		_load_game()
 
+
 func _apply_quality() -> void:
 	GraphicsSettings.apply(GraphicsSettings.ORDER[_quality_index], get_viewport(), _sun, _env)
+
 
 func _get_quality_text() -> String:
 	return str(GraphicsSettings.ORDER[_quality_index])
@@ -94,16 +112,34 @@ func _get_quality_text() -> String:
 func _get_actor_position() -> Vector3:
 	return _vehicle_manager.get_actor_position()
 
+
+func _can_open_phone() -> bool:
+	return not _vehicle_manager.is_driving()
+
+
+func _on_phone_opened() -> void:
+	_player.controls_enabled = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _on_phone_closed() -> void:
+	_player.controls_enabled = true
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
 func _on_dialogue_started(_npc_id: String, _dialogue_id: String) -> void:
 	_player.controls_enabled = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
 
 func _on_dialogue_ended(_npc_id: String, _dialogue_id: String) -> void:
 	_player.controls_enabled = true
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
+
 func _on_mission_completed(_mission_id: String) -> void:
 	_save_game(true)
+
 
 func _save_game(is_auto: bool) -> void:
 	if _vehicle_manager.is_driving():
@@ -120,6 +156,7 @@ func _save_game(is_auto: bool) -> void:
 	else:
 		EventBus.notify.emit("Save failed!")
 
+
 func _load_game() -> void:
 	if _vehicle_manager.is_driving():
 		EventBus.notify.emit("Exit the vehicle to load.")
@@ -129,11 +166,13 @@ func _load_game() -> void:
 		EventBus.notify.emit("No save found (slot 1).")
 		return
 	GameState.from_dict(state)
+	EventBus.game_loaded.emit(1)
 	if GameState.has_player_position:
 		_player.teleport(GameState.player_position, 0.0)
 	_day_night.hour = GameState.hour
 	_mission_manager.refresh()
 	EventBus.notify.emit("Game loaded (slot 1)")
+
 
 func _build_environment() -> void:
 	_sky_material = ProceduralSkyMaterial.new()
@@ -154,6 +193,7 @@ func _build_environment() -> void:
 	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	add_child(_sun)
 
+
 func _build_ground() -> void:
 	var body := StaticBody3D.new()
 	var col := CollisionShape3D.new()
@@ -170,10 +210,12 @@ func _build_ground() -> void:
 	body.add_child(mesh_inst)
 	add_child(body)
 
+
 func _build_city() -> void:
 	_city = CityGenerator.new()
 	add_child(_city)
 	_city.build()
+
 
 func _build_day_night() -> void:
 	_day_night = DayNightScript.new()
@@ -183,6 +225,7 @@ func _build_day_night() -> void:
 	_day_night.facade_material = _city.facade_material
 	add_child(_day_night)
 
+
 func _build_player_and_camera() -> void:
 	_player = PlayerScript.new()
 	_player.position = _city.get_spawn_position()
@@ -191,6 +234,7 @@ func _build_player_and_camera() -> void:
 	_rig.target = _player
 	add_child(_rig)
 	_player.camera_rig = _rig
+
 
 func _build_vehicles() -> void:
 	_vehicle_manager = VehicleManagerScript.new()
@@ -204,6 +248,7 @@ func _build_vehicles() -> void:
 		var def: Dictionary = defs[k]
 		var pos := Vector3(spawn.x + offsets[k].x, 0.3, spawn.z + offsets[k].y)
 		_vehicle_manager.spawn_vehicle(def, pos, 0.0)
+
 
 func _build_gameplay() -> void:
 	var origin: Vector3 = _city.get_spawn_position()
