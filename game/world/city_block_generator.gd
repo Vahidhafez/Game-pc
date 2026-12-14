@@ -288,3 +288,48 @@ func _append_prop_if_clear(result: Array[Transform3D], position: Vector3, yaw: f
 		if existing.origin.distance_squared_to(position) < 16.0:
 			return
 	result.append(Transform3D(Basis(Vector3.UP, yaw), position))
+
+
+## Returns two right-hand-traffic lanes for every straight road segment.
+## Each lane ends before the next intersection, with its stop line before the crosswalk.
+func get_traffic_lanes() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var road_y: float = 0.03
+	var lateral: float = street_width * 0.25
+	var segment_length: float = block_size
+	var stop_distance: float = maxf(0.0, segment_length - 3.5)
+
+	# East/west roads: +X traffic keeps to -Z; -X traffic keeps to +Z.
+	for row in range(grid_size + 1):
+		var road_z: float = _origin + row * _pitch
+		for column in range(grid_size):
+			var segment_start: float = _origin + float(column) * _pitch + street_width * 0.5
+			var segment_end: float = segment_start + segment_length
+			result.append({
+				"start": Vector3(segment_start, road_y, road_z - lateral),
+				"end": Vector3(segment_end, road_y, road_z - lateral),
+				"stops": [{"distance": stop_distance, "group": 0}],
+			})
+			result.append({
+				"start": Vector3(segment_end, road_y, road_z + lateral),
+				"end": Vector3(segment_start, road_y, road_z + lateral),
+				"stops": [{"distance": stop_distance, "group": 0}],
+			})
+
+	# North/south roads: +Z traffic keeps to +X; -Z traffic keeps to -X.
+	for column in range(grid_size + 1):
+		var road_x: float = _origin + float(column) * _pitch
+		for row in range(grid_size):
+			var segment_start: float = _origin + float(row) * _pitch + street_width * 0.5
+			var segment_end: float = segment_start + segment_length
+			result.append({
+				"start": Vector3(road_x + lateral, road_y, segment_start),
+				"end": Vector3(road_x + lateral, road_y, segment_end),
+				"stops": [{"distance": stop_distance, "group": 1}],
+			})
+			result.append({
+				"start": Vector3(road_x - lateral, road_y, segment_end),
+				"end": Vector3(road_x - lateral, road_y, segment_start),
+				"stops": [{"distance": stop_distance, "group": 1}],
+			})
+	return result
