@@ -6,7 +6,6 @@ const PlayerScript := preload("res://systems/player/player.gd")
 const CameraRigScript := preload("res://systems/camera/third_person_camera.gd")
 
 const VEHICLES_PATH := "res://data/vehicles.json"
-const ENTER_DISTANCE := 4.0
 
 var player: PlayerScript
 var camera_rig: CameraRigScript
@@ -38,39 +37,29 @@ func spawn_vehicle(def: Dictionary, pos: Vector3, yaw_deg: float = 0.0) -> Vehic
 	return v
 
 
+func is_driving() -> bool:
+	return current_vehicle != null
+
+
 func get_speed_kmh() -> float:
 	if current_vehicle == null:
 		return 0.0
 	return absf(current_vehicle.speed) * 3.6
 
 
-func get_hint() -> String:
-	if player == null:
-		return ""
+func get_actor_position() -> Vector3:
 	if current_vehicle != null:
-		return "F: Exit  |  Space: handbrake"
-	var near := _nearest_vehicle()
-	if near != null:
-		return "F: Enter %s" % near.display_name
-	return ""
+		return current_vehicle.global_position
+	if player != null:
+		return player.global_position
+	return Vector3.ZERO
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if not event.is_action_pressed("interact"):
-		return
-	if current_vehicle == null:
-		var near := _nearest_vehicle()
-		if near != null:
-			_enter(near)
-	else:
-		_exit()
-
-
-func _nearest_vehicle() -> VehicleScript:
+func nearest_vehicle(max_dist: float) -> VehicleScript:
 	if player == null:
 		return null
 	var best: VehicleScript = null
-	var best_dist: float = ENTER_DISTANCE
+	var best_dist: float = max_dist
 	for item in _vehicles:
 		var v := item as VehicleScript
 		var d: float = player.global_position.distance_to(v.global_position)
@@ -80,7 +69,9 @@ func _nearest_vehicle() -> VehicleScript:
 	return best
 
 
-func _enter(v: VehicleScript) -> void:
+func enter_vehicle(v: VehicleScript) -> void:
+	if current_vehicle != null or v == null:
+		return
 	current_vehicle = v
 	player.set_active(false)
 	v.set_driver(true)
@@ -89,7 +80,9 @@ func _enter(v: VehicleScript) -> void:
 	EventBus.vehicle_entered.emit(v.vehicle_id)
 
 
-func _exit() -> void:
+func exit_vehicle() -> void:
+	if current_vehicle == null:
+		return
 	var v := current_vehicle
 	v.set_driver(false)
 	var side: Vector3 = v.global_transform.basis.x
