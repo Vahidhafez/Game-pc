@@ -1,0 +1,54 @@
+extends Node3D
+## Third-person camera rig. Yaw is the rig's rotation.y, pitch is the spring arm's rotation.x.
+
+@export var target: Node3D
+@export var height_offset: float = 1.5
+@export var distance: float = 5.0
+@export var mouse_sensitivity: float = 0.003
+@export var follow_speed: float = 12.0
+
+var _pitch: float = -0.25
+var _arm: SpringArm3D
+var _camera: Camera3D
+
+
+func _ready() -> void:
+	_arm = SpringArm3D.new()
+	_arm.spring_length = distance
+	_arm.margin = 0.2
+	_arm.rotation.x = _pitch
+	if target != null:
+		_arm.add_excluded_object(target.get_rid())
+		global_position = target.global_position + Vector3.UP * height_offset
+	add_child(_arm)
+
+	_camera = Camera3D.new()
+	_arm.add_child(_camera)
+	_camera.current = true
+
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _process(delta: float) -> void:
+	if target == null:
+		return
+	var wanted := target.global_position + Vector3.UP * height_offset
+	global_position = global_position.lerp(wanted, clampf(follow_speed * delta, 0.0, 1.0))
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var motion := event as InputEventMouseMotion
+	if motion != null and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		rotation.y -= motion.relative.x * mouse_sensitivity
+		_pitch = clampf(_pitch - motion.relative.y * mouse_sensitivity, -1.2, 0.5)
+		_arm.rotation.x = _pitch
+		return
+	if event.is_action_pressed("toggle_mouse"):
+		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		else:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		return
+	var click := event as InputEventMouseButton
+	if click != null and click.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
